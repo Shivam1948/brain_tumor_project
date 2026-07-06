@@ -24,3 +24,8 @@ tools/
 Thumbs.db
 .vscode/
 .idea/
+
+# HBase/local setup files
+HBASE_SETUP.md
+scripts/
+
