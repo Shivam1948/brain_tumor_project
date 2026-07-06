@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroScan MRI</title>
+    <style>
+        :root {
+            --ink: #101820;
+            --muted: #64717d;
+            --panel: #ffffff;
+            --line: #dbe3e7;
+            --teal: #0f8b8d;
+            --teal-dark: #08686a;
+            --mint: #d9f2ed;
+            --coral: #e85d4f;
+            --amber: #f0b429;
+            --bg: #edf4f2;
+            --shadow: 0 22px 70px rgba(16, 24, 32, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--ink);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background:
+                linear-gradient(135deg, rgba(15, 139, 141, 0.12), transparent 34%),
+                linear-gradient(315deg, rgba(232, 93, 79, 0.10), transparent 30%),
+                var(--bg);
+        }
+
+        .shell {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: minmax(0, 0.95fr) minmax(360px, 1.05fr);
+        }
+
+        .visual-pane {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 44px;
+            overflow: hidden;
+            color: white;
+            background:
+                linear-gradient(rgba(16, 24, 32, 0.28), rgba(16, 24, 32, 0.68)),
+                repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 26px),
+                repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 26px),
+                radial-gradient(ellipse at 50% 42%, rgba(217, 242, 237, 0.34) 0 14%, rgba(15, 139, 141, 0.18) 15% 34%, transparent 35%),
+                linear-gradient(135deg, #102027, #173a3c 48%, #241c22);
+        }
+
+        .visual-pane::after {
+            content: "";
+            position: absolute;
+            inset: auto 0 0;
+            height: 42%;
+            background: linear-gradient(transparent, rgba(16, 24, 32, 0.78));
+            pointer-events: none;
+        }
+
+        .brand,
+        .hero-copy,
+        .scan-strip {
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            letter-spacing: 0;
+        }
+
+        .mark {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-copy {
+            max-width: 560px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2.3rem, 5vw, 5.8rem);
+            line-height: 0.96;
+            letter-spacing: 0;
+        }
+
+        .hero-copy p {
+            max-width: 500px;
+            margin: 22px 0 0;
+            color: rgba(255, 255, 255, 0.84);
+            font-size: 1.02rem;
+            line-height: 1.7;
+        }
+
+        .scan-strip {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            max-width: 520px;
+        }
+
+        .scan-tile {
+            min-height: 96px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(14px);
+            overflow: hidden;
+        }
+
+        .scan-tile span {
+            display: block;
+            height: 100%;
+            background:
+                repeating-linear-gradient(90deg, rgba(255,255,255,0.16) 0 1px, transparent 1px 18px),
+                radial-gradient(circle at 50% 45%, rgba(217, 242, 237, 0.72) 0 15%, transparent 16% 100%),
+                radial-gradient(circle at 52% 50%, rgba(15, 139, 141, 0.45), transparent 42%);
+            opacity: 0.9;
+        }
+
+        .work-pane {
+            display: flex;
+            align-items: center;
+            padding: 38px;
+        }
+
+        .workspace {
+            width: min(100%, 680px);
+            margin: 0 auto;
+        }
+
+        .topline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .eyebrow {
+            margin: 0;
+            color: var(--teal-dark);
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0;
+        }
+
+        .status-pill {
+            flex: 0 0 auto;
+            padding: 8px 11px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            color: var(--muted);
+            background: rgba(255, 255, 255, 0.74);
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .panel {
+            border: 1px solid rgba(219, 227, 231, 0.86);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.88);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .panel-head {
+            padding: 26px 28px 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .panel-head h2 {
+            margin: 0;
+            font-size: 1.55rem;
+            letter-spacing: 0;
+        }
+
+        .panel-head p {
+            margin: 10px 0 0;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .upload-form {
+            padding: 28px;
+        }
+
+        .drop-zone {
+            display: grid;
+            grid-template-columns: 170px minmax(0, 1fr);
+            gap: 22px;
+            align-items: center;
+            min-height: 210px;
+            padding: 18px;
+            border: 1px dashed #a8bbc0;
+            border-radius: 8px;
+            background: #f8fbfa;
+            cursor: pointer;
+            transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+        }
+
+        .drop-zone:hover,
+        .drop-zone:focus-within {
+            border-color: var(--teal);
+            background: #f1faf7;
+            transform: translateY(-1px);
+        }
+
+        .preview-frame {
+            aspect-ratio: 1;
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid var(--line);
+            background:
+                linear-gradient(135deg, rgba(15, 139, 141, 0.14), rgba(232, 93, 79, 0.12)),
+                #102027;
+            overflow: hidden;
+            display: grid;
+            place-items: center;
+        }
+
+        .preview-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .preview-placeholder {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.48);
+            background:
+                radial-gradient(circle, rgba(217, 242, 237, 0.78) 0 18%, transparent 19%),
+                radial-gradient(circle, rgba(255, 255, 255, 0.18), transparent 58%);
+        }
+
+        .drop-copy strong {
+            display: block;
+            font-size: 1.12rem;
+            margin-bottom: 8px;
+        }
+
+        .drop-copy span {
+            display: block;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .file-name {
+            min-height: 22px;
+            margin: 14px 0 0;
+            color: var(--teal-dark);
+            font-size: 0.9rem;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        input[type="file"] {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-top: 22px;
+        }
+
+        .note {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        button {
+            min-height: 48px;
+            padding: 0 22px;
+            border: 0;
+            border-radius: 8px;
+            color: white;
+            background: var(--teal);
+            font: inherit;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 12px 26px rgba(15, 139, 141, 0.28);
+            transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+        }
+
+        button:hover {
+            background: var(--teal-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 16px 34px rgba(15, 139, 141, 0.32);
+        }
+
+        .result {
+            margin: 0 28px 28px;
+            padding: 22px;
+            border-radius: 8px;
+            border: 1px solid var(--line);
+            background: #f8fbfa;
+        }
+
+        .result-danger {
+            border-color: rgba(232, 93, 79, 0.38);
+            background: #fff7f5;
+        }
+
+        .result-clear {
+            border-color: rgba(15, 139, 141, 0.35);
+            background: #f1fbf8;
+        }
+
+        .result-label {
+            margin: 0 0 8px;
+            color: var(--muted);
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0;
+        }
+
+        .result h3 {
+            margin: 0;
+            font-size: 1.9rem;
+            letter-spacing: 0;
+        }
+
+        .confidence-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            margin-top: 18px;
+            color: var(--muted);
+            font-weight: 800;
+        }
+
+        .meter {
+            height: 10px;
+            margin-top: 10px;
+            border-radius: 999px;
+            background: #e4ecef;
+            overflow: hidden;
+        }
+
+        .meter span {
+            display: block;
+            width: {{ confidence|default:"0%" }};
+            max-width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--teal);
+        }
+
+        .result-danger .meter span {
+            background: var(--coral);
+        }
+
+        @media (max-width: 980px) {
+            .shell {
+                grid-template-columns: 1fr;
+            }
+
+            .visual-pane {
+                min-height: 44vh;
+                padding: 30px;
+            }
+
+            .work-pane {
+                padding: 26px;
+            }
+        }
+
+        @media (max-width: 620px) {
+            .visual-pane {
+                min-height: 38vh;
+                padding: 22px;
+            }
+
+            .hero-copy p,
+            .scan-strip {
+                display: none;
+            }
+
+            .work-pane {
+                padding: 16px;
+            }
+
+            .topline,
+            .actions {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .panel-head,
+            .upload-form {
+                padding: 20px;
+            }
+
+            .drop-zone {
+                grid-template-columns: 1fr;
+            }
+
+            .preview-frame {
+                max-width: 210px;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <section class="visual-pane" aria-label="MRI workspace">
+            <div class="brand">
+                <span class="mark">NS</span>
+                <span>NeuroScan MRI</span>
+            </div>
+
+            <div class="hero-copy">
+                <h1>Brain MRI Classifier</h1>
+                <p>Upload a scan and review the model output with a cleaner confidence readout.</p>
+            </div>
+
+            <div class="scan-strip" aria-hidden="true">
+                <div class="scan-tile"><span></span></div>
+                <div class="scan-tile"><span></span></div>
+                <div class="scan-tile"><span></span></div>
+            </div>
+        </section>
+
+        <section class="work-pane">
+            <div class="workspace">
+                <div class="topline">
+                    <p class="eyebrow">MRI analysis</p>
+                    <span class="status-pill">Model ready</span>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2>Upload Scan</h2>
+                        <p>Select one MRI image and run the classifier.</p>
+                    </div>
+
+                    <form class="upload-form" method="POST" action="/predict/" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <label class="drop-zone" for="imageInput">
+                            <span class="preview-frame">
+                                <span class="preview-placeholder" id="previewPlaceholder"></span>
+                                <img id="previewImage" alt="Selected MRI preview">
+                            </span>
+
+                            <span class="drop-copy">
+                                <strong>Choose MRI image</strong>
+                                <span>JPG, PNG, or JPEG file</span>
+                                <span class="file-name" id="fileName">No file selected</span>
+                            </span>
+                        </label>
+
+                        <input id="imageInput" type="file" name="image" accept="image/*" required>
+
+                        <div class="actions">
+                            <p class="note">For project demonstration only.</p>
+                            <button type="submit">Run Analysis</button>
+                        </div>
+                    </form>
+
+                    {% if result %}
+                        <section class="result {% if result == 'Tumor' %}result-danger{% elif result == 'No Tumor' %}result-clear{% endif %}">
+                            <p class="result-label">Prediction</p>
+                            <h3>{{ result }}</h3>
+                            {% if confidence %}
+                                <div class="confidence-row">
+                                    <span>Confidence</span>
+                                    <span>{{ confidence }}</span>
+                                </div>
+                                <div class="meter" aria-hidden="true">
+                                    <span></span>
+                                </div>
+                            {% endif %}
+                        </section>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const input = document.getElementById("imageInput");
+        const fileName = document.getElementById("fileName");
+        const previewImage = document.getElementById("previewImage");
+        const previewPlaceholder = document.getElementById("previewPlaceholder");
+
+        input.addEventListener("change", () => {
+            const file = input.files && input.files[0];
+
+            if (!file) {
+                fileName.textContent = "No file selected";
+                previewImage.style.display = "none";
+                previewImage.removeAttribute("src");
+                previewPlaceholder.style.display = "block";
+                return;
+            }
+
+            fileName.textContent = file.name;
+            previewImage.src = URL.createObjectURL(file);
+            previewImage.style.display = "block";
+            previewPlaceholder.style.display = "none";
+        });
+    </script>
+</body>
+</html>

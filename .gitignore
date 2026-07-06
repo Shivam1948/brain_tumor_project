@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Virtual environments
+venv/
+venv310/
+.venv/
+
+# Django/local runtime
+*.log
+db.sqlite3
+media/
+staticfiles/
+
+# Local/downloaded tooling
+tools/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
