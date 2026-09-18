@@ -7,7 +7,9 @@ import uuid
 import cv2
 import numpy as np
 from django.conf import settings
+from django.http import JsonResponse
 from django.shortcuts import render
+from django.views.decorators.csrf import csrf_exempt
 import tensorflow as tf
 from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
 from tensorflow.keras.layers import Dense
@@ -42,7 +44,7 @@ def to_base64(img_rgb):
 
 def generate_gradcam_and_predict(rgb_img):
     """
-    Runs prediction and generates explainable Grad-CAM heatmap overlay.
+    Runs prediction, generates Grad-CAM heatmap, and computes quantitative ROI bounding box.
     """
     start_time = time.time()
 
@@ -75,6 +77,33 @@ def generate_gradcam_and_predict(rgb_img):
 
     superimposed = cv2.addWeighted(rgb_img, 0.65, heatmap_colored_rgb, 0.35, 0)
 
+    # Quantitative Lesion Analysis & Bounding Box
+    annotated_roi = rgb_img.copy()
+    bbox = None
+    lesion_area_pct = 0.0
+
+    if has_tumor:
+        hotspot_mask = (heatmap_resized > 0.48).astype(np.uint8) * 255
+        contours, _ = cv2.findContours(hotspot_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        if contours:
+            c = max(contours, key=cv2.contourArea)
+            bx, by, bw, bh = cv2.boundingRect(c)
+            area_px = cv2.contourArea(c)
+            gray = cv2.cvtColor(rgb_img, cv2.COLOR_RGB2GRAY)
+            total_brain_px = np.count_nonzero(gray > 20)
+            if total_brain_px > 0:
+                lesion_area_pct = round((area_px / total_brain_px) * 100, 2)
+
+            bbox = {"x": int(bx), "y": int(by), "width": int(bw), "height": int(bh)}
+
+            # Draw annotated ROI on image
+            cv2.rectangle(annotated_roi, (bx, by), (bx + bw, by + bh), (239, 68, 68), 2)
+            label = f"Tumor ROI: {bw}x{bh}px ({lesion_area_pct}%)"
+            # Label background banner
+            (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.45, 1)
+            cv2.rectangle(annotated_roi, (bx, max(0, by - 22)), (bx + tw + 6, max(22, by)), (239, 68, 68), -1)
+            cv2.putText(annotated_roi, label, (bx + 3, max(16, by - 6)), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 255), 1, cv2.LINE_AA)
+
     elapsed_ms = round((time.time() - start_time) * 1000, 1)
     confidence = round((prob if has_tumor else 1.0 - prob) * 100, 2)
 
@@ -84,7 +113,7 @@ def generate_gradcam_and_predict(rgb_img):
             risk_level = "High Risk"
             risk_class = "danger"
             recommendation = (
-                "Hyperintense abnormal tissue activations identified in intracranial space consistent with neoplastic lesion. "
+                f"Hyperintense abnormal tissue activations identified in intracranial space consistent with neoplastic lesion (est. area ~{lesion_area_pct}%). "
                 "Immediate contrast-enhanced MRI protocol and neuro-oncology / neurosurgical referral strongly advised."
             )
         else:
@@ -116,6 +145,9 @@ def generate_gradcam_and_predict(rgb_img):
         "original_image": to_base64(rgb_img),
         "heatmap_image": to_base64(superimposed),
         "pure_heatmap": to_base64(heatmap_colored_rgb),
+        "roi_image": to_base64(annotated_roi),
+        "bbox": bbox,
+        "lesion_area_pct": lesion_area_pct,
         "img_dimensions": f"{w_orig} x {h_orig} px",
         "scan_id": f"MRI-{datetime.now().strftime('%y%m%d')}-{uuid.uuid4().hex[:6].upper()}",
         "timestamp": datetime.now().strftime("%d %b %Y, %I:%M %p"),
@@ -189,4 +221,54 @@ def sample_predict(request, sample_type):
     diagnostic["scan_history"] = request.session["scan_history"]
 
     return render(request, "index.html", diagnostic)
+
+
+@csrf_exempt
+def api_predict(request):
+    """
+    Public Developer REST API endpoint for third-party client integrations.
+    """
+    if request.method == "POST":
+        if "image" not in request.FILES:
+            return JsonResponse({"status": "error", "message": "Missing 'image' multipart file field."}, status=400)
+
+        img_file = request.FILES["image"]
+        try:
+            file_bytes = np.frombuffer(img_file.read(), np.uint8)
+            bgr_img = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
+            if bgr_img is None:
+                return JsonResponse({"status": "error", "message": "Invalid or unreadable image file."}, status=400)
+
+            rgb_img = cv2.cvtColor(bgr_img, cv2.COLOR_BGR2RGB)
+            d = generate_gradcam_and_predict(rgb_img)
+
+            return JsonResponse({
+                "status": "success",
+                "scan_id": d["scan_id"],
+                "prediction": d["result"],
+                "is_tumor": d["is_tumor"],
+                "confidence_score": d["confidence"],
+                "tumor_probability_percent": d["prob_percent"],
+                "risk_level": d["risk_level"],
+                "lesion_area_percentage": d["lesion_area_pct"],
+                "bounding_box_roi": d["bbox"],
+                "inference_time_ms": d["elapsed_ms"],
+                "image_dimensions": d["img_dimensions"],
+                "timestamp": d["timestamp"],
+                "clinical_recommendation": d["recommendation"],
+            })
+        except Exception as e:
+            return JsonResponse({"status": "error", "message": str(e)}, status=500)
+
+    return JsonResponse({
+        "status": "online",
+        "api_name": "NeuroScan AI Radiology REST API",
+        "version": "2.0",
+        "usage": {
+            "method": "POST",
+            "endpoint": "/api/predict/",
+            "body": "multipart/form-data with 'image' file",
+            "curl_example": "curl -X POST -F 'image=@brain_scan.jpg' http://127.0.0.1:8000/api/predict/"
+        }
+    })
 

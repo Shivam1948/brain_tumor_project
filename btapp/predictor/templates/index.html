@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NeuroScan AI | Brain Tumor Detection & Diagnostic Suite</title>
+    <title>NeuroScan AI | Clinical Brain MRI Diagnostic Suite</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -33,6 +33,20 @@
             --font-mono: 'JetBrains Mono', monospace;
         }
 
+        body.light-theme {
+            --bg-base: #f8fafc;
+            --bg-surface: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-glass: rgba(255, 255, 255, 0.9);
+            --border-subtle: #e2e8f0;
+            --border-highlight: #cbd5e1;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --cyan: #0284c7;
+            --cyan-glow: rgba(2, 132, 199, 0.15);
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -41,13 +55,12 @@
 
         body {
             font-family: var(--font-sans);
-            background: radial-gradient(circle at 15% 15%, #0f1c2d 0%, var(--bg-base) 60%),
-                        radial-gradient(circle at 85% 85%, #0d1e28 0%, var(--bg-base) 60%);
             background-color: var(--bg-base);
             color: var(--text-primary);
             min-height: 100vh;
             padding: 24px 20px 48px;
             -webkit-font-smoothing: antialiased;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
         .container {
@@ -55,16 +68,16 @@
             margin: 0 auto;
         }
 
-        /* Top Header */
+        /* Header */
         header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 16px;
-            padding-bottom: 24px;
+            padding-bottom: 22px;
             border-bottom: 1px solid var(--border-subtle);
-            margin-bottom: 28px;
+            margin-bottom: 24px;
         }
 
         .brand-group {
@@ -81,6 +94,7 @@
             display: grid;
             place-items: center;
             box-shadow: 0 0 20px var(--cyan-glow);
+            color: white;
         }
 
         .brand-icon svg {
@@ -93,7 +107,7 @@
             font-size: 22px;
             font-weight: 800;
             letter-spacing: -0.02em;
-            background: linear-gradient(120deg, #ffffff 40%, #a5f3fc);
+            background: linear-gradient(120deg, var(--text-primary) 40%, var(--cyan));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
@@ -102,6 +116,33 @@
             font-size: 13px;
             color: var(--text-secondary);
             margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .theme-toggle-btn, .btn-api-modal {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .theme-toggle-btn:hover, .btn-api-modal:hover {
+            border-color: var(--cyan);
+            color: var(--cyan);
         }
 
         .status-pill {
@@ -114,7 +155,7 @@
             border-radius: 999px;
             font-size: 12px;
             font-weight: 600;
-            color: #34d399;
+            color: #10b981;
         }
 
         .pulse-dot {
@@ -142,7 +183,7 @@
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md);
             padding: 12px 18px;
-            margin-bottom: 28px;
+            margin-bottom: 24px;
         }
 
         .presets-label {
@@ -178,15 +219,8 @@
 
         .btn-preset:hover {
             border-color: var(--cyan);
-            background: rgba(6, 182, 212, 0.12);
-            color: #a5f3fc;
+            color: var(--cyan);
             transform: translateY(-1px);
-        }
-
-        .btn-preset.tumor-preset:hover {
-            border-color: var(--danger);
-            background: rgba(239, 68, 68, 0.12);
-            color: #fca5a5;
         }
 
         .btn-reset {
@@ -196,15 +230,11 @@
             padding: 6px 10px;
         }
 
-        .btn-reset:hover {
-            color: var(--text-secondary);
-        }
-
         /* Main Grid */
         .main-grid {
             display: grid;
-            grid-template-columns: 380px 1fr;
-            gap: 28px;
+            grid-template-columns: 360px 1fr;
+            gap: 24px;
             align-items: start;
         }
 
@@ -219,19 +249,19 @@
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg);
-            padding: 24px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            padding: 22px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
         }
 
         .card-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
 
         .card-title {
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 700;
             letter-spacing: -0.01em;
             color: var(--text-primary);
@@ -240,13 +270,13 @@
             gap: 8px;
         }
 
-        /* Dropzone Upload */
+        /* Dropzone */
         .dropzone {
             border: 2px dashed var(--border-highlight);
             border-radius: var(--radius-md);
-            padding: 28px 16px;
+            padding: 26px 16px;
             text-align: center;
-            background: rgba(9, 14, 21, 0.5);
+            background: var(--bg-surface);
             cursor: pointer;
             transition: all 0.25s ease;
             position: relative;
@@ -268,27 +298,27 @@
         }
 
         .upload-icon-wrap {
-            width: 54px;
-            height: 54px;
+            width: 48px;
+            height: 48px;
             border-radius: 50%;
             background: rgba(6, 182, 212, 0.1);
             border: 1px solid rgba(6, 182, 212, 0.25);
             display: grid;
             place-items: center;
-            margin: 0 auto 14px;
+            margin: 0 auto 12px;
             color: var(--cyan);
         }
 
         .upload-icon-wrap svg {
-            width: 26px;
-            height: 26px;
+            width: 24px;
+            height: 24px;
             stroke-width: 2;
         }
 
         .dropzone h3 {
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 700;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         .dropzone p {
@@ -296,25 +326,25 @@
             color: var(--text-muted);
         }
 
-        /* Live Client-Side Image Preview */
+        /* Preview */
         .preview-box {
             display: none;
-            margin-top: 16px;
+            margin-top: 14px;
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md);
-            padding: 12px;
+            padding: 10px;
             background: var(--bg-surface);
         }
 
         .preview-img-wrap {
             width: 100%;
-            height: 190px;
+            height: 170px;
             border-radius: var(--radius-sm);
             overflow: hidden;
             background: #000;
             display: grid;
             place-items: center;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .preview-img-wrap img {
@@ -331,22 +361,13 @@
             color: var(--text-secondary);
         }
 
-        .preview-name {
-            font-weight: 600;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 200px;
-        }
-
-        /* Action Buttons */
         .btn-analyze {
             width: 100%;
-            margin-top: 18px;
+            margin-top: 16px;
             background: linear-gradient(135deg, #0284c7, #06b6d4);
             color: white;
             border: none;
-            padding: 14px 20px;
+            padding: 13px 20px;
             border-radius: var(--radius-md);
             font-size: 14px;
             font-weight: 700;
@@ -361,28 +382,28 @@
 
         .btn-analyze:hover:not(:disabled) {
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(6, 182, 212, 0.45);
+            box-shadow: 0 6px 20px rgba(6, 182, 212, 0.4);
         }
 
         .btn-analyze:disabled {
-            opacity: 0.5;
+            opacity: 0.6;
             cursor: not-allowed;
             transform: none;
         }
 
         .info-bullets {
-            margin-top: 24px;
-            padding-top: 20px;
+            margin-top: 20px;
+            padding-top: 16px;
             border-top: 1px solid var(--border-subtle);
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
         }
 
         .info-item {
             display: flex;
             align-items: flex-start;
-            gap: 10px;
+            gap: 8px;
             font-size: 12px;
             color: var(--text-secondary);
             line-height: 1.45;
@@ -396,52 +417,44 @@
             margin-top: 1px;
         }
 
-        /* Right Column Results */
+        /* Results Section */
         .results-section {
             display: flex;
             flex-direction: column;
-            gap: 24px;
+            gap: 20px;
         }
 
-        /* Status Hero Banner */
+        /* Hero Banner */
         .result-banner {
             border-radius: var(--radius-lg);
-            padding: 24px 28px;
+            padding: 22px 26px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 20px;
-            position: relative;
-            overflow: hidden;
+            gap: 18px;
         }
 
         .result-banner.danger {
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.16), rgba(15, 23, 42, 0.95));
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.16), var(--bg-card));
             border: 1px solid rgba(239, 68, 68, 0.45);
-            box-shadow: 0 0 35px var(--danger-glow);
         }
 
         .result-banner.success {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(15, 23, 42, 0.95));
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), var(--bg-card));
             border: 1px solid rgba(16, 185, 129, 0.45);
-            box-shadow: 0 0 35px var(--emerald-glow);
         }
 
         .result-banner.warning {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(15, 23, 42, 0.95));
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), var(--bg-card));
             border: 1px solid rgba(245, 158, 11, 0.45);
-            box-shadow: 0 0 35px var(--warning-glow);
         }
 
         .result-title-group h2 {
-            font-size: 26px;
+            font-size: 24px;
             font-weight: 800;
             letter-spacing: -0.02em;
             margin-bottom: 6px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
         }
 
         .result-banner.danger h2 { color: #f87171; }
@@ -451,20 +464,20 @@
         .result-meta-row {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 12px;
             font-size: 13px;
             color: var(--text-secondary);
             font-family: var(--font-mono);
+            flex-wrap: wrap;
         }
 
         .badge {
             display: inline-block;
-            padding: 4px 12px;
+            padding: 3px 10px;
             border-radius: 999px;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
         }
 
         .badge-danger { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid var(--danger); }
@@ -476,7 +489,7 @@
         }
 
         .confidence-number {
-            font-size: 38px;
+            font-size: 34px;
             font-weight: 800;
             font-family: var(--font-mono);
             line-height: 1;
@@ -490,17 +503,16 @@
             font-size: 11px;
             font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
             color: var(--text-muted);
             margin-top: 4px;
         }
 
-        /* Viewport & View Mode Tabs */
+        /* Viewport Card */
         .viewport-card {
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg);
-            padding: 22px;
+            padding: 20px;
         }
 
         .viewport-header {
@@ -508,8 +520,8 @@
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 14px;
-            margin-bottom: 18px;
+            gap: 12px;
+            margin-bottom: 16px;
         }
 
         .view-tabs {
@@ -519,6 +531,7 @@
             border-radius: var(--radius-sm);
             padding: 4px;
             gap: 4px;
+            flex-wrap: wrap;
         }
 
         .tab-btn {
@@ -527,7 +540,7 @@
             color: var(--text-secondary);
             font-size: 12px;
             font-weight: 600;
-            padding: 6px 14px;
+            padding: 6px 12px;
             border-radius: 6px;
             cursor: pointer;
             transition: all 0.2s ease;
@@ -536,34 +549,33 @@
         .tab-btn.active {
             background: #0284c7;
             color: white;
-            box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4);
         }
 
-        /* Radiologist Inspection Controls */
+        /* Controls Panel */
         .controls-panel {
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md);
-            padding: 12px 18px;
-            margin-bottom: 20px;
+            padding: 10px 16px;
+            margin-bottom: 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 18px;
+            gap: 16px;
         }
 
         .control-group {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             font-size: 12px;
             font-weight: 600;
             color: var(--text-secondary);
         }
 
         .control-group input[type="range"] {
-            width: 100px;
+            width: 90px;
             accent-color: var(--cyan);
             cursor: pointer;
         }
@@ -574,7 +586,7 @@
             color: var(--text-primary);
             font-size: 12px;
             font-weight: 600;
-            padding: 6px 12px;
+            padding: 5px 10px;
             border-radius: var(--radius-sm);
             cursor: pointer;
             transition: all 0.2s ease;
@@ -583,20 +595,20 @@
         .btn-ctrl:hover, .btn-ctrl.active {
             border-color: var(--cyan);
             color: var(--cyan);
-            background: rgba(6, 182, 212, 0.1);
         }
 
-        /* Viewer Display Area */
+        /* Display Area */
         .display-area {
             background: #000;
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md);
             min-height: 380px;
-            padding: 16px;
+            padding: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
             overflow: hidden;
+            position: relative;
         }
 
         .view-content {
@@ -614,7 +626,7 @@
         .side-by-side-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 18px;
+            gap: 16px;
             width: 100%;
         }
 
@@ -633,58 +645,115 @@
         }
 
         .scan-panel-header {
-            padding: 8px 12px;
+            padding: 7px 10px;
             font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
             background: var(--bg-card);
             border-bottom: 1px solid var(--border-subtle);
             color: var(--text-secondary);
         }
 
         .scan-panel-img {
-            padding: 12px;
+            padding: 10px;
             display: grid;
             place-items: center;
-            min-height: 280px;
+            min-height: 270px;
         }
 
-        .scan-panel-img img {
+        .scan-panel-img img, .single-view-img {
             max-width: 100%;
-            max-height: 320px;
+            max-height: 330px;
             object-fit: contain;
             border-radius: 4px;
             transition: filter 0.1s ease;
         }
 
-        .single-view-img {
+        /* Draggable Comparison Curtain Slider */
+        .comparison-curtain-container {
+            position: relative;
+            width: 380px;
+            height: 380px;
             max-width: 100%;
-            max-height: 420px;
-            object-fit: contain;
+            overflow: hidden;
             border-radius: var(--radius-sm);
-            transition: filter 0.1s ease;
+            user-select: none;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
         }
 
-        /* Heatmap Intensity Legend */
+        .curtain-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        .curtain-overlay-wrap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 50%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .curtain-overlay-wrap .curtain-img {
+            width: 380px;
+            max-width: none;
+        }
+
+        .curtain-divider {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 4px;
+            background: #ffffff;
+            cursor: ew-resize;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.7);
+            z-index: 10;
+        }
+
+        .curtain-handle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #ffffff;
+            color: #0f172a;
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+            font-weight: 800;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
+
+        /* Heatmap Legend */
         .heatmap-legend {
-            margin-top: 14px;
+            margin-top: 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-sm);
-            padding: 8px 16px;
+            padding: 7px 14px;
             font-size: 11px;
             color: var(--text-secondary);
         }
 
         .legend-bar {
             flex: 1;
-            height: 10px;
-            margin: 0 16px;
-            border-radius: 5px;
+            height: 8px;
+            margin: 0 14px;
+            border-radius: 4px;
             background: linear-gradient(90deg, #000080, #0000ff, #00ffff, #00ff00, #ffff00, #ff0000);
         }
 
@@ -692,7 +761,7 @@
         .metrics-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
+            gap: 14px;
         }
 
         @media (max-width: 768px) {
@@ -705,20 +774,19 @@
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md);
-            padding: 16px;
+            padding: 14px;
         }
 
         .metric-card .label {
             font-size: 11px;
             font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
             color: var(--text-muted);
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         .metric-card .val {
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 700;
             font-family: var(--font-mono);
             color: var(--text-primary);
@@ -726,28 +794,80 @@
 
         /* Clinical Recommendation */
         .clinical-box {
-            background: rgba(15, 23, 42, 0.6);
+            background: var(--bg-surface);
             border-left: 4px solid var(--cyan);
             border-radius: 0 var(--radius-md) var(--radius-md) 0;
-            padding: 16px 20px;
+            padding: 14px 18px;
         }
 
         .clinical-box h4 {
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
             color: var(--cyan);
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         .clinical-box p {
             font-size: 13px;
             color: var(--text-secondary);
-            line-height: 1.6;
+            line-height: 1.55;
         }
 
-        /* Action Buttons */
+        /* Patient Form Modal / Accordion */
+        .patient-info-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
+        }
+
+        .patient-info-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .patient-form-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .patient-form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .form-field label {
+            display: block;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+            font-weight: 600;
+        }
+
+        .form-field input {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            outline: none;
+        }
+
+        .form-field input:focus {
+            border-color: var(--cyan);
+        }
+
+        /* Actions Bar */
         .action-row {
             display: flex;
             align-items: center;
@@ -760,10 +880,10 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: #0f172a;
-            border: 1px solid var(--cyan);
-            color: #a5f3fc;
-            padding: 10px 20px;
+            background: #0284c7;
+            color: white;
+            padding: 10px 18px;
+            border: none;
             border-radius: var(--radius-md);
             font-size: 13px;
             font-weight: 700;
@@ -772,52 +892,50 @@
         }
 
         .btn-report:hover {
-            background: rgba(6, 182, 212, 0.15);
-            box-shadow: 0 0 16px var(--cyan-glow);
+            background: #0369a1;
             transform: translateY(-1px);
         }
 
-        /* Empty State / Guide when no scan */
+        /* Empty State */
         .empty-state {
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg);
-            padding: 48px 32px;
+            padding: 44px 28px;
             text-align: center;
         }
 
         .empty-icon {
-            width: 68px;
-            height: 68px;
+            width: 62px;
+            height: 62px;
             border-radius: 50%;
             background: rgba(6, 182, 212, 0.08);
             border: 1px solid rgba(6, 182, 212, 0.2);
             display: grid;
             place-items: center;
-            margin: 0 auto 20px;
+            margin: 0 auto 18px;
             color: var(--cyan);
         }
 
         .empty-state h3 {
-            font-size: 20px;
+            font-size: 18px;
             font-weight: 700;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .empty-state p {
-            font-size: 14px;
+            font-size: 13px;
             color: var(--text-secondary);
-            max-width: 520px;
-            margin: 0 auto 28px;
+            max-width: 500px;
+            margin: 0 auto 24px;
             line-height: 1.6;
         }
 
         .feature-cards-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 18px;
+            gap: 16px;
             text-align: left;
-            margin-top: 10px;
         }
 
         @media (max-width: 768px) {
@@ -830,72 +948,107 @@
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md);
-            padding: 18px;
+            padding: 16px;
         }
 
         .f-card h4 {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 6px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            margin-bottom: 5px;
         }
 
         .f-card p {
             font-size: 12px;
             color: var(--text-muted);
-            line-height: 1.5;
-            margin: 0;
+            line-height: 1.45;
         }
 
         /* History Table */
         .history-section {
-            margin-top: 36px;
+            margin-top: 32px;
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg);
-            padding: 22px;
+            padding: 20px;
         }
 
         .history-table {
             width: 100%;
             border-collapse: collapse;
             font-size: 13px;
-            margin-top: 12px;
+            margin-top: 10px;
         }
 
         .history-table th {
             text-align: left;
-            padding: 10px 14px;
+            padding: 9px 12px;
             font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
             color: var(--text-muted);
             border-bottom: 1px solid var(--border-subtle);
         }
 
         .history-table td {
-            padding: 12px 14px;
-            border-bottom: 1px solid rgba(35, 49, 66, 0.5);
+            padding: 11px 12px;
+            border-bottom: 1px solid var(--border-subtle);
             color: var(--text-secondary);
         }
 
-        .history-table tr:hover td {
-            background: rgba(255, 255, 255, 0.02);
+        /* API Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
         }
 
-        /* Error Alert */
-        .alert-error {
-            background: rgba(239, 68, 68, 0.15);
-            border: 1px solid var(--danger);
-            color: #fca5a5;
-            border-radius: var(--radius-md);
-            padding: 14px 18px;
-            margin-bottom: 20px;
-            font-size: 13px;
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 680px;
+            padding: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .code-block {
+            background: #090e15;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: #a5f3fc;
+            overflow-x: auto;
+            margin-bottom: 14px;
         }
 
         /* Printable Medical Report Styling */
@@ -905,7 +1058,7 @@
                 color: black !important;
                 padding: 0 !important;
             }
-            header, .presets-bar, .card, .controls-panel, .view-tabs, .action-row, .history-section {
+            header, .presets-bar, .card, .controls-panel, .view-tabs, .action-row, .history-section, .patient-info-card, .modal-overlay {
                 display: none !important;
             }
             .main-grid {
@@ -916,12 +1069,9 @@
                 color: black !important;
                 border: 2px solid #000 !important;
                 box-shadow: none !important;
-                padding: 16px !important;
+                padding: 14px !important;
             }
-            .result-banner h2 {
-                color: black !important;
-            }
-            .confidence-number {
+            .result-banner h2, .confidence-number {
                 color: black !important;
             }
             .viewport-card {
@@ -955,13 +1105,22 @@
             }
             .print-header {
                 display: block !important;
-                margin-bottom: 20px;
+                margin-bottom: 16px;
                 border-bottom: 2px solid #000;
-                padding-bottom: 12px;
+                padding-bottom: 10px;
+            }
+            .print-patient-meta {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr !important;
+                gap: 8px;
+                font-size: 12px;
+                margin-bottom: 14px;
+                border-bottom: 1px dashed #666;
+                padding-bottom: 10px;
             }
         }
 
-        .print-header {
+        .print-header, .print-patient-meta {
             display: none;
         }
     </style>
@@ -972,9 +1131,17 @@
 
     <!-- Print Only Header -->
     <div class="print-header">
-        <h1 style="font-size: 24px; margin-bottom: 4px;">NEUROSCAN DIAGNOSTIC MEDICAL REPORT</h1>
-        <p style="font-size: 12px; color: #555;">Automated Brain MRI Tumor Segmentation & Classification Summary</p>
-        <p style="font-size: 11px; color: #777; margin-top: 4px;">Generated on: {{ timestamp }} | Scan Ref: {{ scan_id }}</p>
+        <h1 style="font-size: 22px; margin-bottom: 3px;">NEUROSCAN CLINICAL RADIOLOGY REPORT</h1>
+        <p style="font-size: 12px; color: #555;">Automated Brain MRI Tumor Segmentation & Morphometric Analysis</p>
+        <p style="font-size: 11px; color: #777; margin-top: 3px;">Generated on: {{ timestamp }} | Scan Reference: {{ scan_id }}</p>
+    </div>
+
+    <!-- Print Patient Demographic Details -->
+    <div class="print-patient-meta">
+        <div><strong>Patient Name:</strong> <span id="printName">Anonymous Patient</span></div>
+        <div><strong>Age / Gender:</strong> <span id="printAgeGender">-- / --</span></div>
+        <div><strong>Referring Physician:</strong> <span id="printPhysician">Dr. Assigned Neurologist</span></div>
+        <div><strong>MRI Protocol:</strong> <span id="printProtocol">Axial Brain MRI</span></div>
     </div>
 
     <!-- Top Header -->
@@ -985,13 +1152,21 @@
             </div>
             <div class="brand-title">
                 <h1>NeuroScan AI Clinical Suite</h1>
-                <p>Deep Learning-Powered Brain MRI Tumor Classifier with Grad-CAM Localization</p>
+                <p>AI-Powered Brain MRI Tumor Segmentation, Grad-CAM & Morphometrics</p>
             </div>
         </div>
 
-        <div class="status-pill">
-            <div class="pulse-dot"></div>
-            <span>Deep CNN MobileNetV2 Active</span>
+        <div class="header-actions">
+            <button class="theme-toggle-btn" onclick="toggleTheme()" id="themeBtn">
+                <span>🌙</span> Dark Mode
+            </button>
+            <button class="btn-api-modal" onclick="openApiModal()">
+                <span>⚡</span> REST API
+            </button>
+            <div class="status-pill">
+                <div class="pulse-dot"></div>
+                <span>Model 2.0 Online</span>
+            </div>
         </div>
     </header>
 
@@ -1005,27 +1180,21 @@
             <a href="{% url 'sample_predict' 'normal' %}" class="btn-preset">
                 <span style="color: #34d399;">✓</span> Sample: Normal Brain (No Tumor)
             </a>
-            <a href="{% url 'sample_predict' 'tumor' %}" class="btn-preset tumor-preset">
+            <a href="{% url 'sample_predict' 'tumor' %}" class="btn-preset" style="border-color: rgba(239, 68, 68, 0.4);">
                 <span style="color: #f87171;">⚠️</span> Sample: Tumor Case (Positive)
             </a>
             <a href="{% url 'home' %}" class="btn-reset">Reset</a>
         </div>
     </div>
 
-    {% if error %}
-    <div class="alert-error">
-        <strong>Error:</strong> {{ error }}
-    </div>
-    {% endif %}
-
-    <!-- Main Content Layout -->
+    <!-- Main Grid -->
     <div class="main-grid">
 
         <!-- Left Column: Upload Form & Instant Preview -->
         <div class="card">
             <div class="card-header">
                 <h3 class="card-title">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                     Upload MRI Scan
                 </h3>
                 <span style="font-size: 11px; color: var(--text-muted);">DICOM / JPG / PNG</span>
@@ -1039,7 +1208,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                     </div>
                     <h3>Drag & Drop MRI Scan</h3>
-                    <p>or click to browse from your computer</p>
+                    <p>or click to browse file from computer</p>
                 </div>
 
                 <!-- Instant Client-Side Image Preview -->
@@ -1048,7 +1217,7 @@
                         <img id="previewImage" src="" alt="Scan Preview">
                     </div>
                     <div class="preview-meta">
-                        <span class="preview-name" id="previewName">mri_scan.jpg</span>
+                        <span id="previewName" style="font-weight: 600;">mri_scan.jpg</span>
                         <span id="previewSize">-- KB</span>
                     </div>
                 </div>
@@ -1061,16 +1230,16 @@
 
             <div class="info-bullets">
                 <div class="info-item">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                    <span><strong>Explainable AI:</strong> Uses Grad-CAM to highlight localized tumor anomalies inside neural layers.</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <span><strong>Real-Time Grad-CAM:</strong> Neural activation gradients map localized tumor lesions.</span>
                 </div>
                 <div class="info-item">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
-                    <span><strong>Precision CNN:</strong> Pre-trained MobileNetV2 architecture fine-tuned on axial MRI brain scans.</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>
+                    <span><strong>ROI Bounding Box:</strong> Automated spatial bounding box with estimated lesion area percentage.</span>
                 </div>
                 <div class="info-item">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                    <span><strong>Clinical PDF Export:</strong> Generate print-ready radiologist summary in one click.</span>
+                    <span><strong>Clinical PDF Summary:</strong> Customizable patient demographics for print & export.</span>
                 </div>
             </div>
         </div>
@@ -1089,6 +1258,9 @@
                         <span class="badge badge-{{ risk_class }}">{{ risk_level }}</span>
                         <span>REF: {{ scan_id }}</span>
                         <span>• {{ img_dimensions }}</span>
+                        {% if is_tumor and lesion_area_pct %}
+                        <span style="color: #f87171; font-weight: 700;">• Lesion ~{{ lesion_area_pct }}% of Brain</span>
+                        {% endif %}
                     </div>
                 </div>
 
@@ -1102,16 +1274,17 @@
             <div class="viewport-card">
                 <div class="viewport-header">
                     <div class="card-title">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                        Radiology Image Inspection
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        Radiology Image Inspection Suite
                     </div>
 
                     <!-- View Switcher Tabs -->
                     <div class="view-tabs">
                         <button class="tab-btn active" onclick="switchView('sideBySide', this)">Dual Comparison</button>
+                        <button class="tab-btn" onclick="switchView('curtain', this)">Interactive Slider</button>
+                        <button class="tab-btn" onclick="switchView('roi', this)">ROI Bounding Box</button>
                         <button class="tab-btn" onclick="switchView('heatmap', this)">Grad-CAM Heatmap</button>
                         <button class="tab-btn" onclick="switchView('original', this)">Original MRI</button>
-                        <button class="tab-btn" onclick="switchView('pure', this)">Pure Activation</button>
                     </div>
                 </div>
 
@@ -1120,13 +1293,13 @@
                     <div class="control-group">
                         <label for="brightness">Brightness:</label>
                         <input type="range" id="brightness" min="50" max="170" value="100" oninput="applyFilters()">
-                        <span id="brightnessVal" style="font-family: var(--font-mono); width: 36px;">100%</span>
+                        <span id="brightnessVal" style="font-family: var(--font-mono); width: 34px;">100%</span>
                     </div>
 
                     <div class="control-group">
                         <label for="contrast">Contrast:</label>
                         <input type="range" id="contrast" min="50" max="200" value="100" oninput="applyFilters()">
-                        <span id="contrastVal" style="font-family: var(--font-mono); width: 36px;">100%</span>
+                        <span id="contrastVal" style="font-family: var(--font-mono); width: 34px;">100%</span>
                     </div>
 
                     <div style="display: flex; gap: 8px;">
@@ -1135,19 +1308,19 @@
                     </div>
                 </div>
 
-                <!-- Image Viewer Canvas Container -->
+                <!-- Image Viewer Display Area -->
                 <div class="display-area">
                     <!-- Tab 1: Side by Side -->
                     <div class="view-content active" id="view-sideBySide">
                         <div class="side-by-side-grid">
                             <div class="scan-panel">
-                                <div class="scan-panel-header">Input Axial MRI Scan</div>
+                                <div class="scan-panel-header">Raw Axial MRI Scan</div>
                                 <div class="scan-panel-img">
                                     <img src="{{ original_image }}" class="mri-target" alt="Original MRI">
                                 </div>
                             </div>
                             <div class="scan-panel">
-                                <div class="scan-panel-header">Grad-CAM Localization Overlay</div>
+                                <div class="scan-panel-header">Grad-CAM Localization Heatmap</div>
                                 <div class="scan-panel-img">
                                     <img src="{{ heatmap_image }}" class="mri-target" alt="Grad-CAM Overlay">
                                 </div>
@@ -1155,27 +1328,50 @@
                         </div>
                     </div>
 
-                    <!-- Tab 2: Grad-CAM Overlay Only -->
+                    <!-- Tab 2: Interactive Before/After Curtain Slider -->
+                    <div class="view-content" id="view-curtain">
+                        <div class="comparison-curtain-container" id="curtainContainer">
+                            <!-- Background: Original Scan -->
+                            <img src="{{ original_image }}" class="curtain-img mri-target" alt="Original MRI">
+                            <!-- Foreground Overlay: Heatmap in clipped container -->
+                            <div class="curtain-overlay-wrap" id="curtainOverlay">
+                                <img src="{{ heatmap_image }}" class="curtain-img mri-target" alt="Heatmap MRI">
+                            </div>
+                            <!-- Draggable Vertical Line -->
+                            <div class="curtain-divider" id="curtainDivider">
+                                <div class="curtain-handle">⮂ ⮃</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Annotated ROI Bounding Box -->
+                    <div class="view-content" id="view-roi">
+                        <div style="text-align: center;">
+                            <img src="{{ roi_image }}" class="single-view-img mri-target" alt="ROI Bounding Box">
+                            {% if bbox %}
+                            <p style="font-size: 11px; color: var(--text-muted); margin-top: 8px; font-family: var(--font-mono);">
+                                Bounding Box ROI: [X={{ bbox.x }}, Y={{ bbox.y }}, W={{ bbox.width }}px, H={{ bbox.height }}px] | Area: ~{{ lesion_area_pct }}%
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Tab 4: Grad-CAM Overlay Only -->
                     <div class="view-content" id="view-heatmap">
                         <img src="{{ heatmap_image }}" class="single-view-img mri-target" alt="Grad-CAM Overlay">
                     </div>
 
-                    <!-- Tab 3: Original Scan Only -->
+                    <!-- Tab 5: Original Scan Only -->
                     <div class="view-content" id="view-original">
                         <img src="{{ original_image }}" class="single-view-img mri-target" alt="Original MRI">
-                    </div>
-
-                    <!-- Tab 4: Pure Activation Map -->
-                    <div class="view-content" id="view-pure">
-                        <img src="{{ pure_heatmap }}" class="single-view-img mri-target" alt="Pure Heatmap">
                     </div>
                 </div>
 
                 <!-- Heatmap Color Intensity Scale -->
                 <div class="heatmap-legend">
-                    <span>Low Activation (Normal Tissue)</span>
+                    <span>Low Activation (Normal Parenchyma)</span>
                     <div class="legend-bar"></div>
-                    <span>High Activation (Suspected Neoplasm)</span>
+                    <span>High Activation (Suspected Tumor / Neoplasm)</span>
                 </div>
             </div>
 
@@ -1194,18 +1390,46 @@
                     <div class="val">{{ elapsed_ms }} ms</div>
                 </div>
                 <div class="metric-card">
-                    <div class="label">Risk Stratification</div>
-                    <div class="val" style="color: {% if is_tumor %}#f87171{% else %}#34d399{% endif %};">{{ risk_level }}</div>
+                    <div class="label">Lesion Occupancy</div>
+                    <div class="val" style="color: {% if is_tumor %}#f87171{% else %}#34d399{% endif %};">
+                        {% if is_tumor %}{{ lesion_area_pct }}%{% else %}0.0%{% endif %}
+                    </div>
                 </div>
             </div>
 
             <!-- Clinical Assessment & Action Plan -->
             <div class="clinical-box">
-                <h4>Radiologist Clinical Impression & Findings</h4>
+                <h4>Radiologist Clinical Impression & Diagnostic Findings</h4>
                 <p>{{ recommendation }}</p>
-                <p style="margin-top: 8px; font-size: 11px; color: var(--text-muted);">
-                    * Disclaimer: NeuroScan AI is a computer-assisted diagnostic research tool. Findings must be validated by a board-certified neuroradiologist alongside patient histopathology.
+                <p style="margin-top: 6px; font-size: 11px; color: var(--text-muted);">
+                    * Disclaimer: NeuroScan AI is a clinical decision-support tool. Final diagnosis requires correlation with patient history, laboratory markers, and contrast MRI sequences by a licensed neuroradiologist.
                 </p>
+            </div>
+
+            <!-- Customizable Patient Demographic Information for Report -->
+            <div class="patient-info-card">
+                <div class="patient-info-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    Patient Demographics (Optional for Medical Report PDF)
+                </div>
+                <div class="patient-form-grid">
+                    <div class="form-field">
+                        <label>Patient Full Name</label>
+                        <input type="text" id="inputPatientName" placeholder="e.g. John Doe" oninput="syncPatientInfo()">
+                    </div>
+                    <div class="form-field">
+                        <label>Age & Gender</label>
+                        <input type="text" id="inputAgeGender" placeholder="e.g. 45 / Male" oninput="syncPatientInfo()">
+                    </div>
+                    <div class="form-field">
+                        <label>Referring Neurologist</label>
+                        <input type="text" id="inputPhysician" placeholder="e.g. Dr. A. Sharma" oninput="syncPatientInfo()">
+                    </div>
+                    <div class="form-field">
+                        <label>MRI Protocol</label>
+                        <input type="text" id="inputProtocol" placeholder="e.g. Axial T2-FLAIR" oninput="syncPatientInfo()">
+                    </div>
+                </div>
             </div>
 
             <!-- Actions Bar -->
@@ -1221,26 +1445,26 @@
 
             {% else %}
 
-            <!-- Empty State / Architecture Guide when no scan loaded yet -->
+            <!-- Empty State -->
             <div class="empty-state">
                 <div class="empty-icon">
-                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
                 </div>
-                <h3>No Scan Selected For Analysis</h3>
-                <p>Upload a patient's axial MRI brain scan from the left panel, or select one of the instant demo presets above to evaluate tumor segmentation and Grad-CAM explainable AI in real-time.</p>
+                <h3>No MRI Scan Loaded For Evaluation</h3>
+                <p>Upload a patient's axial brain scan from the left sidebar, or select one of the instant presets above to test the deep learning classifier, Grad-CAM heatmap, and ROI lesion detection.</p>
 
                 <div class="feature-cards-grid">
                     <div class="f-card">
-                        <h4>⚡ Deep MobileNetV2</h4>
-                        <p>High-efficiency convolutional backbone optimized for real-time edge inference with 2.2M parameters.</p>
+                        <h4>⚡ MobileNetV2 CNN</h4>
+                        <p>Fine-tuned deep convolutional network optimized for low latency edge inference.</p>
                     </div>
                     <div class="f-card">
-                        <h4>🎯 Grad-CAM Explainability</h4>
-                        <p>Gradient-weighted class activation mapping reveals the exact spatial location that drove model classification.</p>
+                        <h4>🎯 Grad-CAM & ROI</h4>
+                        <p>Explainable AI localization highlighting exact lesion boundaries and surface area percentage.</p>
                     </div>
                     <div class="f-card">
                         <h4>📄 Clinical PDF Export</h4>
-                        <p>Export structured medical summaries with confidence gauges and side-by-side diagnostic views.</p>
+                        <p>Generate print-ready diagnostic summaries with customizable patient details.</p>
                     </div>
                 </div>
             </div>
@@ -1249,14 +1473,14 @@
         </div>
     </div>
 
-    <!-- Session Scan History Section -->
+    <!-- Session History Section -->
     {% if scan_history %}
     <div class="history-section">
         <div class="card-title" style="margin-bottom: 4px;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            Recent Session Scan History
+            Recent Clinical Session History
         </div>
-        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Audited log of scans evaluated in the current clinical session.</p>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Audited log of scans evaluated during the current session.</p>
 
         <table class="history-table">
             <thead>
@@ -1265,7 +1489,7 @@
                     <th>Timestamp</th>
                     <th>Classification</th>
                     <th>Confidence</th>
-                    <th>Action</th>
+                    <th>Status</th>
                 </tr>
             </thead>
             <tbody>
@@ -1289,9 +1513,36 @@
 
 </div>
 
+<!-- Developer REST API Documentation Modal -->
+<div class="modal-overlay" id="apiModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 style="font-size: 18px; font-weight: 800;">⚡ Developer REST API</h3>
+            <button class="modal-close" onclick="closeApiModal()">&times;</button>
+        </div>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 14px;">
+            Integrate NeuroScan AI directly into external EHR systems, Python scripts, or mobile applications.
+        </p>
+
+        <h4 style="font-size: 12px; font-weight: 700; color: var(--cyan); margin-bottom: 6px;">ENDPOINT SPECIFICATION</h4>
+        <div class="code-block">POST http://127.0.0.1:8000/api/predict/<br>Content-Type: multipart/form-data; name="image"</div>
+
+        <h4 style="font-size: 12px; font-weight: 700; color: var(--cyan); margin-bottom: 6px;">CURL EXAMPLE</h4>
+        <div class="code-block">curl -X POST -F "image=@patient_mri.jpg" http://127.0.0.1:8000/api/predict/</div>
+
+        <h4 style="font-size: 12px; font-weight: 700; color: var(--cyan); margin-bottom: 6px;">PYTHON INTEGRATION</h4>
+        <div class="code-block">import requests<br>res = requests.post('http://127.0.0.1:8000/api/predict/', files={'image': open('scan.jpg', 'rb')})<br>print(res.json())</div>
+
+        <h4 style="font-size: 12px; font-weight: 700; color: var(--cyan); margin-bottom: 6px;">SAMPLE JSON RESPONSE</h4>
+        <div class="code-block">{<br>  "status": "success",<br>  "prediction": "Tumor Detected",<br>  "confidence_score": 89.61,<br>  "risk_level": "High Risk",<br>  "lesion_area_percentage": 33.35,<br>  "bounding_box_roi": {"x": 22, "y": 39, "width": 101, "height": 131},<br>  "inference_time_ms": 32.4<br>}</div>
+
+        <button class="btn-ctrl" style="width: 100%; margin-top: 8px;" onclick="closeApiModal()">Close API Explorer</button>
+    </div>
+</div>
+
 <!-- Interactive Client-Side Scripts -->
 <script>
-    // Live Image Preview on File Selection
+    // Live Image Preview
     const fileInput = document.getElementById('fileInput');
     const previewBox = document.getElementById('previewBox');
     const previewImage = document.getElementById('previewImage');
@@ -1315,7 +1566,6 @@
             }
         });
 
-        // Drag & Drop Highlight
         ['dragenter', 'dragover'].forEach(eventName => {
             dropzone.addEventListener(eventName, () => dropzone.classList.add('dragover'), false);
         });
@@ -1324,19 +1574,15 @@
         });
     }
 
-    // Submit Loading Animation
     const uploadForm = document.getElementById('uploadForm');
     if (uploadForm) {
         uploadForm.addEventListener('submit', function() {
             submitBtn.disabled = true;
-            submitBtn.innerHTML = `
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
-                Computing Neural Maps...
-            `;
+            submitBtn.innerHTML = `Computing Neural Maps...`;
         });
     }
 
-    // Tab Switcher for Diagnostic Views
+    // View Switcher
     function switchView(tabId, btn) {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.view-content').forEach(c => c.classList.remove('active'));
@@ -1348,9 +1594,8 @@
         }
     }
 
-    // Radiologist Image Adjustment Controls
+    // Image Adjustments
     let isInverted = false;
-
     function applyFilters() {
         const b = document.getElementById('brightness').value;
         const c = document.getElementById('contrast').value;
@@ -1366,11 +1611,8 @@
     function toggleInvert() {
         isInverted = !isInverted;
         const btn = document.getElementById('invertBtn');
-        if (isInverted) {
-            btn.classList.add('active');
-        } else {
-            btn.classList.remove('active');
-        }
+        if (isInverted) btn.classList.add('active');
+        else btn.classList.remove('active');
         applyFilters();
     }
 
@@ -1382,17 +1624,74 @@
         if (btn) btn.classList.remove('active');
         applyFilters();
     }
-</script>
 
-<style>
-    @keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
+    // Interactive Comparison Curtain Slider
+    const curtainContainer = document.getElementById('curtainContainer');
+    const curtainOverlay = document.getElementById('curtainOverlay');
+    const curtainDivider = document.getElementById('curtainDivider');
+
+    if (curtainContainer && curtainOverlay && curtainDivider) {
+        let isSliding = false;
+
+        function updateSlider(x) {
+            const rect = curtainContainer.getBoundingClientRect();
+            let pos = (x - rect.left) / rect.width;
+            if (pos < 0) pos = 0;
+            if (pos > 1) pos = 1;
+            const pct = (pos * 100) + '%';
+            curtainOverlay.style.width = pct;
+            curtainDivider.style.left = pct;
+        }
+
+        curtainDivider.addEventListener('mousedown', () => isSliding = true);
+        window.addEventListener('mouseup', () => isSliding = false);
+        window.addEventListener('mousemove', (e) => {
+            if (isSliding) updateSlider(e.clientX);
+        });
+
+        // Touch support
+        curtainDivider.addEventListener('touchstart', () => isSliding = true);
+        window.addEventListener('touchend', () => isSliding = false);
+        window.addEventListener('touchmove', (e) => {
+            if (isSliding && e.touches[0]) updateSlider(e.touches[0].clientX);
+        });
     }
-    .spin {
-        animation: spin 1s linear infinite;
+
+    // Patient Demographics Sync
+    function syncPatientInfo() {
+        const name = document.getElementById('inputPatientName').value.trim();
+        const age = document.getElementById('inputAgeGender').value.trim();
+        const doc = document.getElementById('inputPhysician').value.trim();
+        const proto = document.getElementById('inputProtocol').value.trim();
+
+        if (name) document.getElementById('printName').textContent = name;
+        if (age) document.getElementById('printAgeGender').textContent = age;
+        if (doc) document.getElementById('printPhysician').textContent = doc;
+        if (proto) document.getElementById('printProtocol').textContent = proto;
     }
-</style>
+
+    // Theme Switcher
+    function toggleTheme() {
+        const isLight = document.body.classList.toggle('light-theme');
+        localStorage.setItem('neuroscan_theme', isLight ? 'light' : 'dark');
+        document.getElementById('themeBtn').innerHTML = isLight ? '<span>☀️</span> Light Mode' : '<span>🌙</span> Dark Mode';
+    }
+
+    // Load saved theme
+    if (localStorage.getItem('neuroscan_theme') === 'light') {
+        document.body.classList.add('light-theme');
+        const btn = document.getElementById('themeBtn');
+        if (btn) btn.innerHTML = '<span>☀️</span> Light Mode';
+    }
+
+    // API Modal Controls
+    function openApiModal() {
+        document.getElementById('apiModal').classList.add('active');
+    }
+    function closeApiModal() {
+        document.getElementById('apiModal').classList.remove('active');
+    }
+</script>
 
 </body>
 </html>
