@@ -16,10 +16,11 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from predictor.views import home, predict   # ✅ FIXED
+from predictor.views import home, predict, sample_predict
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', home, name='home'),            # ✅ FIXED (was index)
+    path('', home, name='home'),
     path('predict/', predict, name='predict'),
+    path('sample/<str:sample_type>/', sample_predict, name='sample_predict'),
 ]
